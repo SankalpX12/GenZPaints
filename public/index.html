@@ -4,19 +4,20 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="/js/theme.js"></script>
     <meta name="theme-color" content="#e8f1ec">
-    <title>Home Painting Estimator</title>
+    <title>GenZPaints | Home Painting Estimates & Booking</title>
     <script src="/js/home.js" defer></script>
     <style>
         :root {
             color-scheme: light;
-            --ink: #1d2925;
-            --muted: #64716c;
-            --green: #176b55;
-            --green-dark: #10513f;
-            --coral: #c65e48;
-            --line: #d7dfd9;
-            font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+            --ink: #172622;
+            --muted: #596c63;
+            --green: #116b54;
+            --green-dark: #123f34;
+            --coral: #ed725d;
+            --line: #d4dfd8;
+            font-family: "Trebuchet MS", sans-serif;
             color: var(--ink);
             background: #f4f6f3;
         }
@@ -46,9 +47,14 @@
 
         .wordmark {
             color: var(--green-dark);
-            font-size: 0.9rem;
+            font-family: "Century Gothic", "Trebuchet MS", sans-serif;
+            font-size: 1.5rem;
             font-weight: 800;
             text-decoration: none;
+        }
+
+        .wordmark span {
+            color: var(--coral);
         }
 
         .home-nav {
@@ -64,6 +70,11 @@
             color: var(--muted);
             font-size: 0.88rem;
             text-decoration: none;
+            transition: color 160ms ease;
+        }
+
+        .home-nav a:hover {
+            color: var(--green);
         }
 
         .home-nav a:focus-visible,
@@ -74,18 +85,22 @@
 
         .home-stage {
             position: relative;
-            min-height: min(720px, calc(100svh - 68px));
+            min-height: min(680px, calc(100svh - 138px));
             overflow: hidden;
             display: flex;
             align-items: center;
-            background: #d9e7df;
+            background: #d5e0d7 url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=85') center center / cover no-repeat;
+        }
+
+        .home-stage::before {
+            position: absolute;
+            inset: 0;
+            content: "";
+            background: linear-gradient(90deg, rgb(244 248 240 / 96%) 0%, rgb(244 248 240 / 88%) 35%, rgb(244 248 240 / 5%) 75%);
         }
 
         .home-room {
-            position: absolute;
-            inset: 0;
-            display: grid;
-            grid-template-rows: minmax(0, 1fr) 12px 84px;
+            display: none;
         }
 
         .home-wall {
@@ -177,6 +192,15 @@
             animation: arrive 420ms ease-out both;
         }
 
+        .home-copy > * {
+            animation: arrive 600ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+        }
+
+        .home-copy > :nth-child(2) { animation-delay: 80ms; }
+        .home-copy > :nth-child(3) { animation-delay: 160ms; }
+        .home-copy > :nth-child(4) { animation-delay: 240ms; }
+        .home-copy > :nth-child(5) { animation-delay: 320ms; }
+
         .eyebrow {
             margin: 0 0 12px;
             color: var(--green-dark);
@@ -185,12 +209,19 @@
             text-transform: uppercase;
         }
 
+        .home-copy .eyebrow {
+            display: inline-block;
+            padding: 8px 12px;
+            background: #d7eddf;
+            border-radius: 4px;
+        }
+
         h1 {
             max-width: 15ch;
             margin: 0 0 16px;
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: 3.4rem;
-            font-weight: 500;
+            font-family: "Century Gothic", "Trebuchet MS", sans-serif;
+            font-size: 4.5rem;
+            font-weight: 800;
             line-height: 1.04;
         }
 
@@ -198,7 +229,7 @@
             max-width: 38ch;
             margin: 0;
             color: #3e5149;
-            font-size: 1rem;
+            font-size: 1.08rem;
             line-height: 1.6;
         }
 
@@ -210,13 +241,39 @@
             gap: 16px;
         }
 
+        .home-palette {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 32px;
+        }
+
+        .home-palette span {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgb(23 38 34 / 16%);
+        }
+
+        .home-palette span:nth-child(1) { background: #176b55; }
+        .home-palette span:nth-child(2) { background: #ea8b74; }
+        .home-palette span:nth-child(3) { background: #e6bb55; }
+        .home-palette span:nth-child(4) { background: #a7bfd1; }
+
+        .home-palette strong {
+            margin-left: 6px;
+            color: var(--green-dark);
+            font-size: 0.8rem;
+        }
+
         .primary-link {
             min-height: 48px;
             padding: 0 18px;
             display: inline-flex;
             align-items: center;
             border-radius: 4px;
-            background: var(--green-dark);
+            background: var(--green);
             color: #ffffff;
             font-weight: 700;
             text-decoration: none;
@@ -246,20 +303,22 @@
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 24px;
-            background: #f4f6f3;
+            background: #ffffff;
         }
 
         .home-next section {
             padding-top: 10px;
-            border-top: 1px solid var(--line);
+            border-top: 3px solid var(--green);
             animation: arrive 420ms ease-out both;
         }
 
         .home-next section:nth-child(2) {
+            border-color: var(--coral);
             animation-delay: 80ms;
         }
 
         .home-next section:nth-child(3) {
+            border-color: #dbb34d;
             animation-delay: 160ms;
         }
 
@@ -309,8 +368,13 @@
 
         @media (max-width: 700px) {
             .home-stage {
-                min-height: 620px;
+                min-height: 560px;
                 align-items: flex-start;
+                background-position: 64% center;
+            }
+
+            .home-stage::before {
+                background: linear-gradient(180deg, rgb(244 248 240 / 97%) 0%, rgb(244 248 240 / 88%) 45%, rgb(244 248 240 / 5%) 85%);
             }
 
             .home-room {
@@ -381,10 +445,11 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
     <header class="home-header">
-        <a class="wordmark" href="/">PAINT ESTIMATOR</a>
+        <a class="wordmark" href="/">GenZPaints<span aria-hidden="true">.</span></a>
         <nav class="home-nav" aria-label="Main navigation">
             <a href="/estimator.html">Estimator</a>
             <a id="admin-dashboard-link" href="/admin.html" hidden>Admin dashboard</a>
@@ -403,12 +468,16 @@
                 <div class="home-floor"></div>
             </div>
             <div class="home-copy">
-                <p class="eyebrow">Your home, your finish</p>
-                <h1 id="home-title">Home painting estimate</h1>
-                <p class="home-description">Compare paint finishes and see a clear, itemized estimate for your space.</p>
+                <p class="eyebrow">A fresh start for your space</p>
+                <h1 id="home-title">GenZPaints</h1>
+                <p class="home-description">A more colorful home starts here. Explore finishes, find your price, and plan your painting project with confidence.</p>
                 <div class="home-actions">
                     <a class="primary-link" href="/estimator.html">Start your estimate</a>
                     <a class="home-secondary" href="/login.html">Sign in</a>
+                </div>
+                <div class="home-palette" aria-label="A palette for every space">
+                    <span></span><span></span><span></span><span></span>
+                    <strong>A palette for every space</strong>
                 </div>
             </div>
         </section>

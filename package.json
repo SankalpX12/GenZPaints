@@ -1,8 +1,8 @@
 {
-  "name": "home-painting-service-estimator",
+  "name": "genzpaints",
   "version": "1.0.0",
   "private": true,
-  "description": "Home painting service estimator and booking system",
+  "description": "GenZPaints home painting estimator and booking system",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

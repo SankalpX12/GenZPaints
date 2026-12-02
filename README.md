@@ -1,8 +1,8 @@
-# Home Painting Service Estimator and Booking System
+# GenZPaints
 
 Course project for **CSE326: Internet Programming** at Lovely Professional University. Team name: **Code Crusaders**.
 
-This application helps a customer estimate the cost of painting a home, save estimates, and submit a booking request. Administrators can review bookings, update booking statuses, and edit prices. Prices are illustrative project rates in Indian rupees, not contractor quotes.
+GenZPaints helps a customer estimate the cost of painting a home, save estimates, and submit a booking request. Administrators can review bookings, update booking statuses, and edit prices. Prices are illustrative project rates in Indian rupees, not contractor quotes.
 
 ## Features
 
@@ -12,6 +12,7 @@ This application helps a customer estimate the cost of painting a home, save est
 - **Area calculation:** subtract standard or user-entered door and window areas from wall area. BHK ceilings use floor area; custom homes can enter a ceiling area.
 - **Itemized estimate:** Paint Material Costs, Putty/Primer Undercoat, Labor Charges, optional extras, and a total. Each charge is rounded to a whole rupee and the total is the sum of those rounded lines.
 - **Customer accounts:** register and sign in to use the estimator. Passwords are hashed with bcrypt; the app returns a signed JWT for authenticated API requests.
+- **Appearance:** switch between light and dark mode; the choice is remembered on the same browser.
 - **Saved estimates:** save, reopen, and delete estimates in customer history. The server recalculates estimates before saving them.
 - **Bookings:** submit a booking for a current or saved estimate. A booking stores a snapshot of its estimate and starts with `pending` status. Customers can cancel pending bookings.
 - **Administrator tools:** view bookings, update their status, and edit the supported rates. Admin routes require an administrator account.
