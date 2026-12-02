@@ -42,6 +42,7 @@ function createAdminBooking(booking) {
     const heading = document.createElement('div');
     heading.className = 'saved-estimate-heading';
     const title = document.createElement('h3');
+    title.className = 'admin-booking-title';
     title.textContent = booking.contact.name + ' · ' + booking.address.city;
     const total = document.createElement('strong');
     total.textContent = '₹' + new Intl.NumberFormat('en-IN').format(booking.estimateSnapshot.breakdown.total);
@@ -49,7 +50,11 @@ function createAdminBooking(booking) {
     heading.appendChild(total);
 
     const detail = document.createElement('p');
+    detail.className = 'admin-booking-text';
     detail.textContent = booking.contact.email + ' · ' + booking.contact.phone + ' · ' + new Date(booking.preferredStartDate).toLocaleDateString('en-IN');
+    const address = document.createElement('p');
+    address.className = 'admin-booking-text';
+    address.textContent = 'Address: ' + booking.address.line + ', ' + booking.address.city + ' ' + booking.address.pincode;
     const status = document.createElement('p');
     status.className = 'booking-status';
     status.setAttribute('role', 'status');
@@ -131,7 +136,28 @@ function createAdminBooking(booking) {
     controls.appendChild(updateButton);
     item.appendChild(heading);
     item.appendChild(detail);
+    item.appendChild(address);
     item.appendChild(status);
+
+    if (booking.notes) {
+        const notes = document.createElement('p');
+        notes.className = 'admin-booking-text';
+        notes.textContent = 'Customer notes: ' + booking.notes;
+        item.appendChild(notes);
+    }
+
+    if (booking.review) {
+        const review = document.createElement('p');
+        review.className = 'admin-booking-text';
+        review.textContent = 'Customer rating: ' + booking.review.rating + ' / 5 stars';
+
+        if (booking.review.experience) {
+            review.textContent += '\n' + booking.review.experience;
+        }
+
+        item.appendChild(review);
+    }
+
     item.appendChild(controls);
     return item;
 }

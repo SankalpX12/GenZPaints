@@ -34,6 +34,7 @@ html[data-theme="dark"] {
     --green-dark: #b8efd1;
     --green-pale: #294a3d;
     --coral: #ff9d88;
+    --number-ink: #ff9d88;
     --error: #ffb1a2;
     background: var(--page);
 }

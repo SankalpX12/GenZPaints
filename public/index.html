@@ -16,6 +16,7 @@
             --green: #116b54;
             --green-dark: #123f34;
             --coral: #ed725d;
+            --number-ink: #a33f31;
             --line: #d4dfd8;
             font-family: "Trebuchet MS", sans-serif;
             color: var(--ink);
@@ -75,6 +76,10 @@
 
         .home-nav a:hover {
             color: var(--green);
+        }
+
+        .home-nav a[hidden] {
+            display: none;
         }
 
         .home-nav a:focus-visible,
@@ -323,7 +328,7 @@
         }
 
         .home-next span {
-            color: var(--coral);
+            color: var(--number-ink);
             font-size: 0.76rem;
             font-weight: 800;
         }

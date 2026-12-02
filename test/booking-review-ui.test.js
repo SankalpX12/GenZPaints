@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const bookingScript = fs.readFileSync(path.join(__dirname, '../public/js/my-bookings.js'), 'utf8');
+const adminScript = fs.readFileSync(path.join(__dirname, '../public/js/admin.js'), 'utf8');
 
 class FakeElement {
     constructor(tagName) {
@@ -128,4 +129,63 @@ test('bookings that are not completed do not show the review form', async functi
 
     assert.equal(findElements(page.bookingList, function (element) { return element.tagName === 'form'; }).length, 0);
     assert.doesNotMatch(getText(page.bookingList), /How was the painting service\?/);
+});
+
+test('admin booking shows the full address, customer notes, and review safely', function () {
+    const fields = {};
+    const context = vm.createContext({
+        window: { localStorage: { getItem: function () { return null; } }, location: { href: '' } },
+        document: {
+            getElementById: function (id) {
+                if (!fields[id]) fields[id] = new FakeElement('div');
+                return fields[id];
+            },
+            createElement: function (tagName) { return new FakeElement(tagName); }
+        },
+        Intl: Intl,
+        Date: Date
+    });
+    vm.runInContext(adminScript, context);
+    const item = context.createAdminBooking({
+        status: 'completed',
+        preferredStartDate: '2026-11-20T00:00:00.000Z',
+        estimateSnapshot: { breakdown: { total: 50799 } },
+        contact: { name: 'Test User', email: 'test@example.test', phone: '9876543210' },
+        address: { line: '42 Test Road', city: 'Test City', pincode: '123456' },
+        notes: 'Please ring the bell.',
+        review: { rating: 5, experience: '<script>not markup</script>' }
+    });
+
+    assert.match(getText(item), /42 Test Road, Test City 123456/);
+    assert.match(getText(item), /Please ring the bell\./);
+    assert.match(getText(item), /Customer rating: 5 \/ 5 stars/);
+    assert.match(getText(item), /<script>not markup<\/script>/);
+    assert.equal(findElements(item, function (element) { return element.tagName === 'script'; }).length, 0);
+});
+
+test('admin booking renders when optional notes and review are absent', function () {
+    const fields = {};
+    const context = vm.createContext({
+        window: { localStorage: { getItem: function () { return null; } }, location: { href: '' } },
+        document: {
+            getElementById: function (id) {
+                if (!fields[id]) fields[id] = new FakeElement('div');
+                return fields[id];
+            },
+            createElement: function (tagName) { return new FakeElement(tagName); }
+        },
+        Intl: Intl,
+        Date: Date
+    });
+    vm.runInContext(adminScript, context);
+    const item = context.createAdminBooking({
+        status: 'confirmed',
+        preferredStartDate: '2026-11-20T00:00:00.000Z',
+        estimateSnapshot: { breakdown: { total: 50799 } },
+        contact: { name: 'Test User', email: 'test@example.test', phone: '9876543210' },
+        address: { line: 'Test Road', city: 'Test City', pincode: '123456' }
+    });
+
+    assert.match(getText(item), /Test Road, Test City 123456/);
+    assert.doesNotMatch(getText(item), /Customer rating:|Customer notes:/);
 });

@@ -3,7 +3,9 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
+const crypto = require('node:crypto');
 const User = require('../models/User');
+const LoginAttempt = require('../models/LoginAttempt');
 const requireAuth = require('../middleware/auth').requireAuth;
 
 const router = express.Router();
@@ -141,6 +143,26 @@ router.post('/login', async function (request, response) {
     }
 
     try {
+        const now = new Date();
+        const expiresAt = new Date(now.getTime() + 15 * 60 * 1000);
+        const key = crypto.createHash('sha256').update(email).digest('hex');
+        const activeWindow = { $gt: [{ $ifNull: ['$expiresAt', new Date(0)] }, now] };
+
+        await LoginAttempt.init();
+        const attempt = await LoginAttempt.collection.findOneAndUpdate({ _id: key }, [{
+            $set: {
+                attempts: {
+                    $cond: [activeWindow, { $add: [{ $ifNull: ['$attempts', 0] }, 1] }, 1]
+                },
+                expiresAt: { $cond: [activeWindow, '$expiresAt', expiresAt] }
+            }
+        }], { upsert: true, returnDocument: 'after' });
+
+        if (attempt.attempts > 10) {
+            response.set('Retry-After', String(Math.max(1, Math.ceil((attempt.expiresAt.getTime() - now.getTime()) / 1000))));
+            return response.status(429).json({ message: 'Too many sign-in attempts. Please try again later.' });
+        }
+
         const user = await User.findOne({ email: email });
 
         if (!user || !await bcrypt.compare(password, user.passwordHash)) {
@@ -153,7 +175,7 @@ router.post('/login', async function (request, response) {
         });
     } catch (error) {
         console.error('Login failed:', error.message);
-        return response.status(500).json({ message: 'Could not sign you in. Please try again.' });
+        return response.status(503).json({ message: 'Could not sign you in. Please try again.' });
     }
 });
 
