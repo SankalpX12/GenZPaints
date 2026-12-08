@@ -183,27 +183,37 @@ function readOpenings() {
 function renderCalculationDetails(estimate) {
     const detailLines = [];
 
-    if (estimate.homeType === 'bhk') {
-        detailLines.push('Wall area: 2.5 × ' + currencyFormatter.format(estimate.floorArea) + ' = ' + currencyFormatter.format(estimate.wallArea) + ' sq ft');
-    } else {
-        detailLines.push('Wall area entered: ' + currencyFormatter.format(estimate.wallArea) + ' sq ft');
-    }
+    if (estimate.paintingScope !== 'exterior') {
+        if (estimate.homeType === 'bhk') {
+            detailLines.push('Interior wall area: 2.5 × ' + currencyFormatter.format(estimate.floorArea) + ' = ' + currencyFormatter.format(estimate.wallArea) + ' sq ft');
+        } else {
+            detailLines.push('Interior wall area entered: ' + currencyFormatter.format(estimate.wallArea) + ' sq ft');
+        }
 
-    if (estimate.openings.usedDefaultOpenings) {
-        detailLines.push('Doors: ' + estimate.openings.doorCount + ' × 21 = ' + currencyFormatter.format(estimate.openings.doorArea) + ' sq ft');
-        detailLines.push('Windows: ' + estimate.openings.windowCount + ' × 12 = ' + currencyFormatter.format(estimate.openings.windowArea) + ' sq ft');
-        defaultOpeningsNote.textContent = 'Standard openings assumed: ' + estimate.openings.doorCount + ' doors and ' + estimate.openings.windowCount + ' windows.';
-        defaultOpeningsNote.hidden = false;
+        if (estimate.openings.usedDefaultOpenings) {
+            detailLines.push('Doors: ' + estimate.openings.doorCount + ' × 21 = ' + currencyFormatter.format(estimate.openings.doorArea) + ' sq ft');
+            detailLines.push('Windows: ' + estimate.openings.windowCount + ' × 12 = ' + currencyFormatter.format(estimate.openings.windowArea) + ' sq ft');
+            defaultOpeningsNote.textContent = 'Standard interior openings assumed: ' + estimate.openings.doorCount + ' doors and ' + estimate.openings.windowCount + ' windows.';
+            defaultOpeningsNote.hidden = false;
+        } else {
+            detailLines.push('Entered doors: ' + estimate.openings.doorCount + ' totaling ' + currencyFormatter.format(estimate.openings.doorArea) + ' sq ft');
+            detailLines.push('Entered windows: ' + estimate.openings.windowCount + ' totaling ' + currencyFormatter.format(estimate.openings.windowArea) + ' sq ft');
+            defaultOpeningsNote.hidden = true;
+        }
+
+        detailLines.push('Interior paintable walls: ' + currencyFormatter.format(estimate.wallArea) + ' − ' + currencyFormatter.format(estimate.openingsArea) + ' = ' + currencyFormatter.format(estimate.paintableWalls) + ' sq ft');
+
+        if (estimate.ceilingArea > 0) {
+            detailLines.push('Interior ceiling area: +' + currencyFormatter.format(estimate.ceilingArea) + ' sq ft');
+        }
+
+        detailLines.push('Interior paintable area: ' + currencyFormatter.format(estimate.interiorPaintableArea) + ' sq ft');
     } else {
-        detailLines.push('Entered doors: ' + estimate.openings.doorCount + ' totaling ' + currencyFormatter.format(estimate.openings.doorArea) + ' sq ft');
-        detailLines.push('Entered windows: ' + estimate.openings.windowCount + ' totaling ' + currencyFormatter.format(estimate.openings.windowArea) + ' sq ft');
         defaultOpeningsNote.hidden = true;
     }
 
-    detailLines.push('Paintable walls: ' + currencyFormatter.format(estimate.wallArea) + ' − ' + currencyFormatter.format(estimate.openingsArea) + ' = ' + currencyFormatter.format(estimate.paintableWalls) + ' sq ft');
-
-    if (estimate.ceilingArea > 0) {
-        detailLines.push('Ceiling area: +' + currencyFormatter.format(estimate.ceilingArea) + ' sq ft');
+    if (estimate.paintingScope !== 'interior') {
+        detailLines.push('Exterior paintable area: ' + currencyFormatter.format(estimate.exteriorPaintableArea) + ' sq ft');
     }
 
     detailLines.push('Total paintable area: ' + currencyFormatter.format(estimate.paintableArea) + ' sq ft');
@@ -260,6 +270,19 @@ function renderCostChart(estimate) {
 
 // Reads current form values, calculates the estimate, and updates the panel.
 function updateEstimate() {
+    const paintingScope = document.querySelector('input[name="paintingScope"]:checked').value;
+    const includesInterior = paintingScope !== 'exterior';
+    document.getElementById('interior-size-section').hidden = !includesInterior;
+    document.getElementById('interior-openings-section').hidden = !includesInterior;
+    document.getElementById('interior-ceiling-section').hidden = !includesInterior;
+    document.getElementById('exterior-section').hidden = paintingScope === 'interior';
+    let visibleStep = 0;
+    estimatorForm.querySelectorAll('.form-section').forEach(function (section) {
+        if (!section.hidden) {
+            visibleStep += 1;
+            section.querySelector('.step-number').textContent = String(visibleStep).padStart(2, '0');
+        }
+    });
     const isCustom = homeTypeInput.value === 'custom';
     const includeDesign = document.getElementById('include-design').checked;
     customAreaField.hidden = !isCustom;
@@ -282,6 +305,8 @@ function updateEstimate() {
     }
 
     const inputs = {
+        paintingScope: paintingScope,
+        exteriorWallArea: document.getElementById('exterior-wall-area').value,
         homeType: homeType,
         bhk: bhk,
         customWallArea: document.getElementById('custom-wall-area').value,
@@ -684,6 +709,13 @@ function restoreSavedEstimate() {
     try {
         const estimate = JSON.parse(savedEstimate);
         const inputs = estimate.inputs;
+        const scopeInput = document.querySelector('input[name="paintingScope"][value="' + (inputs.paintingScope || 'interior') + '"]');
+
+        if (scopeInput) {
+            scopeInput.checked = true;
+        }
+
+        document.getElementById('exterior-wall-area').value = inputs.exteriorWallArea || '';
         if (inputs.homeType === 'custom') {
             homeTypeInput.value = 'custom';
         } else {
@@ -715,13 +747,15 @@ function restoreSavedEstimate() {
 
         openingList.innerHTML = '';
 
-        for (let index = 0; index < inputs.openings.length; index += 1) {
+        const openings = Array.isArray(inputs.openings) ? inputs.openings : [];
+
+        for (let index = 0; index < openings.length; index += 1) {
             addOpeningRow();
             const row = openingList.lastElementChild;
-            row.querySelector('select').value = inputs.openings[index].kind;
+            row.querySelector('select').value = openings[index].kind;
             const fields = row.querySelectorAll('input');
-            fields[0].value = inputs.openings[index].width;
-            fields[1].value = inputs.openings[index].height;
+            fields[0].value = openings[index].width;
+            fields[1].value = openings[index].height;
         }
 
         const qualityInput = document.querySelector('input[name="quality"][value="' + inputs.quality + '"]');
@@ -809,6 +843,7 @@ function startEstimator() {
 
     document.getElementById('history-link').hidden = false;
     document.getElementById('bookings-link').hidden = false;
+    renderQualityOptions();
     restoreSavedEstimate();
     updateEstimate();
     loadCurrentSettings();

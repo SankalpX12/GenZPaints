@@ -2,6 +2,9 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { calculateEstimate } = require('../public/js/estimate.js');
+const { DEFAULT_SETTINGS } = require('../public/js/estimate.js');
+const Settings = require('../models/Settings');
+const verifyEstimate = require('../config/estimate-validation');
 
 // Builds a fresh-painting input for the selected BHK and quality.
 function makeBhkInput(bhk, quality, includeCeiling, paintingType) {
@@ -25,6 +28,101 @@ test('2 BHK fresh premium uses the required default openings and total', functio
     assert.equal(estimate.puttyPrimerCost, 9471);
     assert.equal(estimate.labourCost, 20664);
     assert.equal(estimate.total, 50799);
+});
+
+test('exterior-only estimates use the entered net area and existing rates', function () {
+    const estimate = calculateEstimate({
+        paintingScope: 'exterior',
+        exteriorWallArea: 500,
+        paintingType: 'fresh',
+        quality: 'premium',
+        includeCeiling: true
+    });
+
+    assert.equal(estimate.interiorPaintableArea, 0);
+    assert.equal(estimate.exteriorPaintableArea, 500);
+    assert.equal(estimate.ceilingArea, 0);
+    assert.equal(estimate.paintableArea, 500);
+    assert.equal(estimate.total, 14750);
+});
+
+test('combined estimates add exterior area to the interior without changing legacy estimates', function () {
+    const inputs = makeBhkInput(2, 'premium', false);
+    const legacy = calculateEstimate(inputs);
+    const combined = calculateEstimate({ ...inputs, paintingScope: 'both', exteriorWallArea: 500 });
+
+    assert.equal(legacy.paintingScope, 'interior');
+    assert.equal(legacy.total, 50799);
+    assert.equal(combined.interiorPaintableArea, 1722);
+    assert.equal(combined.exteriorPaintableArea, 500);
+    assert.equal(combined.paintableArea, 2222);
+    assert.equal(combined.total, 65549);
+});
+
+test('exterior touch-up uses the existing primer and reduced labour rates', function () {
+    const estimate = calculateEstimate({
+        paintingScope: 'exterior',
+        exteriorWallArea: 500,
+        paintingType: 'touchup',
+        quality: 'premium'
+    });
+
+    assert.equal(estimate.paintCost, 6000);
+    assert.equal(estimate.puttyPrimerCost, 1250);
+    assert.equal(estimate.labourCost, 4200);
+    assert.equal(estimate.total, 11450);
+});
+
+test('combined area includes interior ceiling and applies add-ons to the selected area', function () {
+    const inputs = {
+        ...makeBhkInput(2, 'premium', true),
+        paintingScope: 'both',
+        exteriorWallArea: 500,
+        includeDesign: true,
+        designArea: 100,
+        designDescription: 'Feature area',
+        colours: { accents: [{ name: 'Blue', hex: '#92C7DE', area: 100 }] }
+    };
+    const estimate = calculateEstimate(inputs);
+
+    assert.equal(estimate.interiorPaintableArea, 2472);
+    assert.equal(estimate.exteriorPaintableArea, 500);
+    assert.equal(estimate.paintableArea, 2972);
+    assert.equal(estimate.designCost, 5000);
+    assert.equal(estimate.extraColourCost, 500);
+    assert.equal(estimate.total, 93174);
+});
+
+test('invalid scopes and exterior areas are rejected', function () {
+    const inputs = makeBhkInput(2, 'premium', false);
+    assert.throws(function () {
+        calculateEstimate({ ...inputs, paintingScope: 'roof' });
+    }, /interior, exterior, or both/);
+    for (const exteriorWallArea of ['', 0, 49, 20001, 'invalid']) {
+        assert.throws(function () {
+            calculateEstimate({ ...inputs, paintingScope: 'both', exteriorWallArea: exteriorWallArea });
+        }, /Exterior paintable area/);
+    }
+});
+
+test('server recalculates combined exterior prices and rejects a tampered breakdown', async function () {
+    const originalFindOneAndUpdate = Settings.findOneAndUpdate;
+    Settings.findOneAndUpdate = async function () {
+        return { toObject: function () { return DEFAULT_SETTINGS; } };
+    };
+
+    try {
+        const inputs = { ...makeBhkInput(2, 'premium', false), paintingScope: 'both', exteriorWallArea: 500 };
+        const submitted = calculateEstimate(inputs);
+        const verified = await verifyEstimate(inputs, submitted);
+
+        assert.equal(verified.exteriorPaintableArea, 500);
+        assert.equal(verified.total, 65549);
+        await assert.rejects(verifyEstimate(inputs, { ...submitted, total: 50799 }), /no longer matches/);
+        await assert.rejects(verifyEstimate({ ...inputs, exteriorWallArea: 0 }, submitted), /Exterior paintable area/);
+    } finally {
+        Settings.findOneAndUpdate = originalFindOneAndUpdate;
+    }
 });
 
 test('2 BHK fresh premium includes ceiling area when selected', function () {

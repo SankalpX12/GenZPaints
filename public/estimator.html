@@ -30,7 +30,7 @@
         <div class="page-heading">
             <p class="eyebrow">Home painting service</p>
             <h1>Build your estimate</h1>
-            <p class="intro">Choose your home size and finish. Your estimate updates as you go.</p>
+            <p class="intro">Choose your painting areas and finish. Your estimate updates as you go.</p>
         </div>
 
         <div class="estimate-layout">
@@ -44,11 +44,35 @@
                 </div>
             </section>
             <form id="estimator-form" class="estimator-form" novalidate>
-                <section class="form-section" aria-labelledby="home-size-title">
+                <section class="form-section" aria-labelledby="painting-scope-title">
                     <div class="section-heading">
                         <span class="step-number">01</span>
                         <div>
-                            <h2 id="home-size-title">Home size</h2>
+                            <h2 id="painting-scope-title">Painting areas</h2>
+                            <p>Choose the areas you want painted.</p>
+                        </div>
+                    </div>
+                    <div class="choice-row painting-scope-options" role="radiogroup" aria-labelledby="painting-scope-title">
+                        <label class="choice-option">
+                            <input type="radio" name="paintingScope" value="interior" checked>
+                            <span>Interior</span>
+                        </label>
+                        <label class="choice-option">
+                            <input type="radio" name="paintingScope" value="exterior">
+                            <span>Exterior</span>
+                        </label>
+                        <label class="choice-option">
+                            <input type="radio" name="paintingScope" value="both">
+                            <span>Both</span>
+                        </label>
+                    </div>
+                </section>
+
+                <section id="interior-size-section" class="form-section" aria-labelledby="home-size-title">
+                    <div class="section-heading">
+                        <span class="step-number">02</span>
+                        <div>
+                            <h2 id="home-size-title">Interior size</h2>
                             <p>Choose a home type or enter your wall area.</p>
                         </div>
                     </div>
@@ -66,9 +90,22 @@
                     </div>
                 </section>
 
+                <section id="exterior-section" class="form-section" aria-labelledby="exterior-title" hidden>
+                    <div class="section-heading">
+                        <span class="step-number">03</span>
+                        <div>
+                            <h2 id="exterior-title">Exterior walls</h2>
+                            <p>Enter the exterior area to be painted.</p>
+                        </div>
+                    </div>
+                    <label class="field-label" for="exterior-wall-area">Exterior paintable area (sq ft)</label>
+                    <input id="exterior-wall-area" name="exteriorWallArea" type="number" min="50" max="20000" step="any" inputmode="decimal" placeholder="For example, 1,000">
+                    <p class="field-hint">Measure exterior walls and subtract doors, windows, and other unpainted areas. The current estimate uses the same indicative rates for interior and exterior work.</p>
+                </section>
+
                 <section class="form-section" aria-labelledby="painting-type-title">
                     <div class="section-heading">
-                        <span class="step-number">02</span>
+                        <span class="step-number">04</span>
                         <div>
                             <h2 id="painting-type-title">Painting type</h2>
                             <p>Touch-up covers the full selected area, with primer only.</p>
@@ -88,7 +125,7 @@
 
                 <section class="form-section" aria-labelledby="quality-title">
                     <div class="section-heading">
-                        <span class="step-number">03</span>
+                        <span class="step-number">05</span>
                         <div>
                             <h2 id="quality-title">Paint quality</h2>
                             <p>Prices shown are indicative rates per paintable sq ft.</p>
@@ -97,11 +134,11 @@
                     <div id="quality-options" class="quality-options"></div>
                 </section>
 
-                <section class="form-section" aria-labelledby="openings-title">
+                <section id="interior-openings-section" class="form-section" aria-labelledby="openings-title">
                     <div class="section-heading">
-                        <span class="step-number">04</span>
+                        <span class="step-number">06</span>
                         <div>
-                            <h2 id="openings-title">Doors and windows</h2>
+                            <h2 id="openings-title">Interior doors and windows</h2>
                             <p>Add your own openings. If you add none, standard counts are used.</p>
                         </div>
                     </div>
@@ -110,9 +147,9 @@
                     <button id="add-opening" class="button button-secondary" type="button">Add a door or window</button>
                 </section>
 
-                <section class="form-section" aria-labelledby="ceiling-title">
+                <section id="interior-ceiling-section" class="form-section" aria-labelledby="ceiling-title">
                     <div class="section-heading">
-                        <span class="step-number">05</span>
+                        <span class="step-number">07</span>
                         <div>
                             <h2 id="ceiling-title">Ceiling</h2>
                             <p>The ceiling uses the same rates and has no opening deduction.</p>
@@ -129,7 +166,7 @@
                 </section>
                 <section class="form-section" aria-labelledby="design-title">
                     <div class="section-heading">
-                        <span class="step-number">06</span>
+                        <span class="step-number">08</span>
                         <div>
                             <h2 id="design-title">Custom design</h2>
                             <p>Add a measured feature area to your estimate.</p>
@@ -149,7 +186,7 @@
                 </section>
                 <section class="form-section form-section-last" aria-labelledby="colour-title">
                     <div class="section-heading">
-                        <span class="step-number">07</span>
+                        <span class="step-number">09</span>
                         <div>
                             <h2 id="colour-title">Main colour</h2>
                             <p>Pick a palette colour or choose any colour.</p>

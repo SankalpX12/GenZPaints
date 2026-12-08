@@ -37,9 +37,13 @@ function createEstimateItem(estimate) {
     const heading = document.createElement('div');
     heading.className = 'saved-estimate-heading';
     const title = document.createElement('h2');
-    title.textContent = estimate.inputs.homeType === 'custom'
-        ? 'Custom home · ' + estimate.breakdown.paintableArea.toLocaleString('en-IN') + ' sq ft'
-        : estimate.inputs.bhk + ' BHK home · ' + estimate.breakdown.paintableArea.toLocaleString('en-IN') + ' sq ft';
+    let homeLabel = estimate.inputs.homeType === 'custom' ? 'Custom home' : estimate.inputs.bhk + ' BHK home';
+
+    if (estimate.inputs.paintingScope === 'exterior') {
+        homeLabel = 'Exterior walls';
+    }
+
+    title.textContent = homeLabel + ' · ' + estimate.breakdown.paintableArea.toLocaleString('en-IN') + ' sq ft';
     const total = document.createElement('strong');
     total.textContent = '₹' + historyCurrency.format(estimate.breakdown.total);
     heading.appendChild(title);
@@ -53,7 +57,9 @@ function createEstimateItem(estimate) {
         paintingType = 'Fresh painting';
     }
 
-    summary.textContent = paintingType + ' · ' + quality + ' · ' + new Date(estimate.createdAt).toLocaleDateString('en-IN');
+    const scopeNames = { interior: 'Interior', exterior: 'Exterior', both: 'Interior + exterior' };
+    const scope = scopeNames[estimate.inputs.paintingScope] || 'Interior';
+    summary.textContent = scope + ' · ' + paintingType + ' · ' + quality + ' · ' + new Date(estimate.createdAt).toLocaleDateString('en-IN');
 
     const actions = document.createElement('div');
     actions.className = 'saved-estimate-actions';

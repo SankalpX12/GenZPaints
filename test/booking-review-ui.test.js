@@ -96,10 +96,12 @@ test('completed bookings accept a rating and then show the saved experience', as
         _id: 'booking-123',
         status: 'completed',
         preferredStartDate: '2026-11-20T00:00:00.000Z',
-        estimateSnapshot: { breakdown: { total: 50799 } },
+        estimateSnapshot: { inputs: { paintingScope: 'both' }, breakdown: { total: 50799 } },
         address: { line: 'Test Road', city: 'Test City', pincode: '123456' }
     }], { booking: { review: review } });
     await waitForBookings();
+
+    assert.match(getText(page.bookingList), /Painting areas: Interior \+ exterior/);
 
     const form = findElements(page.bookingList, function (element) { return element.tagName === 'form'; })[0];
     const ratingInputs = findElements(form, function (element) { return element.type === 'radio'; });
@@ -122,13 +124,14 @@ test('bookings that are not completed do not show the review form', async functi
         _id: 'booking-456',
         status: 'confirmed',
         preferredStartDate: '2026-11-20T00:00:00.000Z',
-        estimateSnapshot: { breakdown: { total: 50799 } },
+        estimateSnapshot: { inputs: { paintingScope: 'exterior' }, breakdown: { total: 50799 } },
         address: { line: 'Test Road', city: 'Test City', pincode: '123456' }
     }]);
     await waitForBookings();
 
     assert.equal(findElements(page.bookingList, function (element) { return element.tagName === 'form'; }).length, 0);
     assert.doesNotMatch(getText(page.bookingList), /How was the painting service\?/);
+    assert.match(getText(page.bookingList), /Painting areas: Exterior/);
 });
 
 test('admin booking shows the full address, customer notes, and review safely', function () {
@@ -149,7 +152,7 @@ test('admin booking shows the full address, customer notes, and review safely', 
     const item = context.createAdminBooking({
         status: 'completed',
         preferredStartDate: '2026-11-20T00:00:00.000Z',
-        estimateSnapshot: { breakdown: { total: 50799 } },
+        estimateSnapshot: { inputs: { paintingScope: 'both' }, breakdown: { total: 50799 } },
         contact: { name: 'Test User', email: 'test@example.test', phone: '9876543210' },
         address: { line: '42 Test Road', city: 'Test City', pincode: '123456' },
         notes: 'Please ring the bell.',
@@ -157,6 +160,7 @@ test('admin booking shows the full address, customer notes, and review safely', 
     });
 
     assert.match(getText(item), /42 Test Road, Test City 123456/);
+    assert.match(getText(item), /Painting areas: Interior \+ exterior/);
     assert.match(getText(item), /Please ring the bell\./);
     assert.match(getText(item), /Customer rating: 5 \/ 5 stars/);
     assert.match(getText(item), /<script>not markup<\/script>/);

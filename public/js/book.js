@@ -28,7 +28,9 @@ async function prepareBookingPage() {
     }
 
     const breakdown = selectedEstimate.breakdown;
-    document.getElementById('booking-estimate-summary').textContent = 'Total estimate: ' + formatBookingRupees(breakdown.total);
+    const scopeNames = { interior: 'Interior', exterior: 'Exterior', both: 'Interior + exterior' };
+    const scope = scopeNames[(selectedEstimate.inputs || {}).paintingScope] || 'Interior';
+    document.getElementById('booking-estimate-summary').textContent = scope + ' · Total estimate: ' + formatBookingRupees(breakdown.total);
     document.getElementById('booking-form').hidden = false;
     const dateInput = document.getElementById('booking-date');
     dateInput.min = new Date().toISOString().slice(0, 10);

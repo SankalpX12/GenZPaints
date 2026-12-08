@@ -371,6 +371,10 @@ a:focus-visible {
     gap: 10px;
 }
 
+.painting-scope-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .choice-option,
 .quality-card {
     min-height: 48px;

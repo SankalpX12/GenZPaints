@@ -175,12 +175,17 @@ function createBookingItem(booking) {
     const details = document.createElement('p');
     details.textContent = booking.address.line + ', ' + booking.address.city + ' ' + booking.address.pincode;
 
+    const scopeNames = { interior: 'Interior', exterior: 'Exterior', both: 'Interior + exterior' };
+    const scope = document.createElement('p');
+    scope.textContent = 'Painting areas: ' + (scopeNames[(booking.estimateSnapshot.inputs || {}).paintingScope] || 'Interior');
+
     const status = document.createElement('p');
     status.className = 'booking-status';
     status.textContent = 'Status: ' + booking.status;
 
     item.appendChild(heading);
     item.appendChild(details);
+    item.appendChild(scope);
     item.appendChild(status);
 
     if (booking.status === 'pending') {

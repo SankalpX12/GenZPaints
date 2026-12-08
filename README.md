@@ -6,6 +6,7 @@ GenZPaints helps a customer estimate the cost of painting a home, save estimates
 
 ## Features
 
+- **Painting areas:** choose interior, exterior, or both. Enter the net exterior wall area after deducting doors, windows, and other unpainted areas.
 - **Home area:** choose 1 BHK, 2 BHK, 3 BHK, or enter a custom wall area. BHK floor areas are 450, 750, and 1,100 sq ft; estimated wall area is 2.5 times floor area.
 - **Painting type:** Fresh Painting includes putty, primer, paint, and labour. Repaint Touch-up covers the selected paintable area, uses primer without putty, and charges 70% of the fresh labour rate.
 - **Paint quality:** Economy Distemper, Premium Plastic Emulsion, and Luxury Silk / Royal Sheen. Each option shows a star rating and the current combined rate per sq ft.
@@ -36,6 +37,8 @@ The app intentionally does not include payments, painter accounts, a painter mar
 ## How the estimate works
 
 For BHK homes, the estimated wall area is `floor area × 2.5`. For custom homes, the entered number is already the wall area. Door and window areas are subtracted from the walls. If no openings are entered, the app uses the configured standard sizes and counts. An included ceiling adds its area without opening deductions.
+
+Exterior area is entered separately as net paintable wall area, with openings already deducted. For combined jobs, this is added to the interior paintable area. Exterior work currently uses the same indicative quality, undercoat, and labour rates as interior work; an administrator can edit this shared rate table. Design and accent-area limits apply to the total selected paintable area. Previously saved estimates without an area selection remain interior-only.
 
 The paintable area is multiplied by the chosen rates. The default fresh rates per sq ft are:
 

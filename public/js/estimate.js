@@ -174,11 +174,19 @@ function calculateEstimate(inputs, settings) {
         settings = DEFAULT_SETTINGS;
     }
 
+    const paintingScope = typeof inputs.paintingScope === 'undefined' ? 'interior' : inputs.paintingScope;
+
+    if (!['interior', 'exterior', 'both'].includes(paintingScope)) {
+        throw new Error('Choose interior, exterior, or both.');
+    }
+
+    const includesInterior = paintingScope !== 'exterior';
+    const includesExterior = paintingScope !== 'interior';
     let wallArea = 0;
     let floorArea = 0;
     let bhk = 0;
 
-    if (inputs.homeType === 'bhk') {
+    if (includesInterior && inputs.homeType === 'bhk') {
         bhk = Number(inputs.bhk);
 
         if (!settings.bhkFloorArea[bhk]) {
@@ -187,13 +195,13 @@ function calculateEstimate(inputs, settings) {
 
         floorArea = settings.bhkFloorArea[bhk];
         wallArea = floorArea * settings.wallMultiplier;
-    } else if (inputs.homeType === 'custom') {
+    } else if (includesInterior && inputs.homeType === 'custom') {
         wallArea = readNumber(inputs.customWallArea, 'Custom wall area');
 
         if (wallArea < 50 || wallArea > 20000) {
             throw new Error('Custom wall area must be between 50 and 20,000 sq ft.');
         }
-    } else {
+    } else if (includesInterior) {
         throw new Error('Choose a home size.');
     }
 
@@ -207,15 +215,27 @@ function calculateEstimate(inputs, settings) {
         throw new Error('Choose a paint quality.');
     }
 
-    const openings = calculateOpenings(inputs.openings, inputs.homeType, bhk, wallArea, settings);
+    let openings = {
+        area: 0,
+        doorCount: 0,
+        doorArea: 0,
+        windowCount: 0,
+        windowArea: 0,
+        usedDefaultOpenings: false,
+        defaultBhk: 0
+    };
 
-    if (openings.area >= wallArea) {
+    if (includesInterior) {
+        openings = calculateOpenings(inputs.openings, inputs.homeType, bhk, wallArea, settings);
+    }
+
+    if (includesInterior && openings.area >= wallArea) {
         throw new Error('Total door and window area must be less than the wall area.');
     }
 
     let ceilingArea = 0;
 
-    if (inputs.includeCeiling === true) {
+    if (includesInterior && inputs.includeCeiling === true) {
         if (inputs.homeType === 'bhk') {
             ceilingArea = floorArea;
         } else {
@@ -228,7 +248,18 @@ function calculateEstimate(inputs, settings) {
     }
 
     const paintableWalls = wallArea - openings.area;
-    const paintableArea = paintableWalls + ceilingArea;
+    const interiorPaintableArea = paintableWalls + ceilingArea;
+    let exteriorPaintableArea = 0;
+
+    if (includesExterior) {
+        exteriorPaintableArea = readNumber(inputs.exteriorWallArea, 'Exterior paintable area');
+
+        if (exteriorPaintableArea < 50 || exteriorPaintableArea > 20000) {
+            throw new Error('Exterior paintable area must be between 50 and 20,000 sq ft.');
+        }
+    }
+
+    const paintableArea = interiorPaintableArea + exteriorPaintableArea;
     let accentColours = [];
     let accentArea = 0;
 
@@ -305,6 +336,7 @@ function calculateEstimate(inputs, settings) {
     const extraColourCost = Math.round(accentColours.length * settings.extraColourFee);
 
     return {
+        paintingScope: paintingScope,
         homeType: inputs.homeType,
         bhk: bhk,
         floorArea: floorArea,
@@ -313,6 +345,8 @@ function calculateEstimate(inputs, settings) {
         openings: openings,
         paintableWalls: paintableWalls,
         ceilingArea: ceilingArea,
+        interiorPaintableArea: interiorPaintableArea,
+        exteriorPaintableArea: exteriorPaintableArea,
         paintableArea: paintableArea,
         quality: inputs.quality,
         paintingType: inputs.paintingType,
